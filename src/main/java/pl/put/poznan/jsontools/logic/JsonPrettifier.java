@@ -1,16 +1,25 @@
-public class JsonPrettifier {
+package pl.put.poznan.jsontools.logic;
+
+import pl.put.poznan.jsontools.logic.JsonToolsDecorator;
+import pl.put.poznan.jsontools.logic.Transformer;
+
+import java.util.HashSet;
+import java.util.List;
+
+public class JsonPrettifier extends JsonToolsDecorator {
 
     private final String indentUnit;
     private String input;
     private int pos;
     private StringBuilder out;
 
-    public JsonPrettifier() {
-        this("  ");
+    public JsonPrettifier(Transformer tr) {
+        this(tr,"  ");
     }
 
-    public JsonPrettifier(String indentUnit) {
-        this.indentUnit = indentUnit;
+    public JsonPrettifier(Transformer tr, String indent) {
+        super(tr);
+        this.indentUnit = indent;
     }
 
     public String prettify(String minifiedJson) {
