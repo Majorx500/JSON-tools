@@ -4,6 +4,16 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import pl.put.poznan.jsontools.logic.JsonToolsDecorator;
 
 
+/**
+ * Dekorator formatujący dokument JSON do postaci czytelnej dla człowieka.
+ * Każdy klucz obiektu i każdy element tablicy trafia do osobnej linii,
+ * a kolejne poziomy zagnieżdżenia są wcinane tabulatorem. Napisy i liczby
+ * są przepisywane bez zmian. Klasa korzysta z własnego parsera, który przy
+ * okazji sprawdza poprawność składni dokumentu.
+ * <p>
+ * Stan parsowania jest przechowywany w polach obiektu, dlatego jedna
+ * instancja nie może być używana równocześnie z wielu wątków.
+ */
 public class JsonPrettifier extends JsonToolsDecorator {
 
     private final String indent;
@@ -11,11 +21,25 @@ public class JsonPrettifier extends JsonToolsDecorator {
     private int idx;
     private StringBuilder sb;
 
+    /**
+     * Tworzy dekorator formatujący z wcięciem w postaci tabulatora.
+     *
+     * @param tr opakowywana transformacja
+     */
     public JsonPrettifier(Transformer tr) {
         super(tr);
         this.indent = "\t";
     }
 
+    /**
+     * Wykonuje opakowaną transformację, a następnie formatuje jej wynik,
+     * dodając znaki nowej linii i wcięcia.
+     *
+     * @param minifiedJson dokument JSON do sformatowania
+     * @return sformatowany dokument JSON
+     * @throws IllegalArgumentException jeśli dokument jest pusty lub niepoprawny
+     * @throws JsonProcessingException jeśli opakowana transformacja odrzuci dokument jako niepoprawny JSON
+     */
     public String transform(String minifiedJson) throws JsonProcessingException {
         String base = super.transform(minifiedJson);
         if (base == null || base.trim().isEmpty()) {
@@ -37,6 +61,12 @@ public class JsonPrettifier extends JsonToolsDecorator {
         return sb.toString();
     }
 
+    /**
+     * Funkcja pomocnicza przepisująca jedną wartość JSON dowolnego typu.
+     * Rozpoznaje typ wartości po pierwszym znaku i wywołuje odpowiednią funkcję.
+     *
+     * @param level aktualny poziom zagnieżdżenia
+     */
     private void parseValue(int level) {
         skipSpaces();
         if (idx >= json.length()) {
@@ -61,6 +91,13 @@ public class JsonPrettifier extends JsonToolsDecorator {
         }
     }
 
+    /**
+     * Funkcja pomocnicza przepisująca obiekt JSON.
+     * Każdą parę klucza i wartości umieszcza w osobnej linii z wcięciem;
+     * pusty obiekt zapisuje jako {@code {}}.
+     *
+     * @param level aktualny poziom zagnieżdżenia
+     */
     private void parseObject(int level) {
         expect('{');
         sb.append('{');
@@ -105,6 +142,13 @@ public class JsonPrettifier extends JsonToolsDecorator {
         }
     }
 
+    /**
+     * Funkcja pomocnicza przepisująca tablicę JSON.
+     * Każdy element umieszcza w osobnej linii z wcięciem;
+     * pustą tablicę zapisuje jako {@code []}.
+     *
+     * @param level aktualny poziom zagnieżdżenia
+     */
     private void parseArray(int level) {
         expect('[');
         sb.append('[');
@@ -138,6 +182,10 @@ public class JsonPrettifier extends JsonToolsDecorator {
         }
     }
 
+    /**
+     * Funkcja pomocnicza przepisująca napis bez zmian,
+     * razem z cudzysłowami i sekwencjami ucieczki.
+     */
     private void parseString() {
         expect('"');
         sb.append('"');
@@ -160,6 +208,10 @@ public class JsonPrettifier extends JsonToolsDecorator {
         throw new IllegalArgumentException("Niezamknięty napis");
     }
 
+    /**
+     * Funkcja pomocnicza przepisująca liczbę bez zmiany jej zapisu.
+     * Sprawdza, czy zapis liczby jest zgodny ze składnią JSON.
+     */
     private void parseNumber() {
         int start = idx;
         if (currentChar() == '-') {
@@ -202,6 +254,9 @@ public class JsonPrettifier extends JsonToolsDecorator {
         sb.append(json, start, idx);
     }
 
+    /**
+     * Funkcja pomocnicza przepisująca wartość {@code true} albo {@code false}.
+     */
     private void parseBoolean() {
         if (json.startsWith("true", idx)) {
             idx += 4;
@@ -214,6 +269,9 @@ public class JsonPrettifier extends JsonToolsDecorator {
         }
     }
 
+    /**
+     * Funkcja pomocnicza przepisująca wartość {@code null}.
+     */
     private void parseNull() {
         if (json.startsWith("null", idx)) {
             idx += 4;
@@ -223,18 +281,32 @@ public class JsonPrettifier extends JsonToolsDecorator {
         }
     }
 
+    /**
+     * Funkcja pomocnicza dopisująca wcięcie do wyniku.
+     *
+     * @param count liczba poziomów wcięcia
+     */
     private void appendIndent(int count) {
         for (int i = 0; i < count; i++) {
             sb.append(indent);
         }
     }
 
+    /**
+     * Funkcja pomocnicza pomijająca białe znaki na wejściu.
+     */
     private void skipSpaces() {
         while (idx < json.length() && Character.isWhitespace(json.charAt(idx))) {
             idx++;
         }
     }
 
+    /**
+     * Funkcja pomocnicza zwracająca aktualny znak wejścia.
+     *
+     * @return znak na aktualnej pozycji
+     * @throws IllegalArgumentException jeśli dokument skończył się przedwcześnie
+     */
     private char currentChar() {
         if (idx >= json.length()) {
             throw new IllegalArgumentException("Nieoczekiwany koniec JSON");
@@ -242,6 +314,13 @@ public class JsonPrettifier extends JsonToolsDecorator {
         return json.charAt(idx);
     }
 
+    /**
+     * Funkcja pomocnicza sprawdzająca, czy aktualny znak jest zgodny
+     * z oczekiwanym, i przechodząca do następnego znaku.
+     *
+     * @param c oczekiwany znak
+     * @throws IllegalArgumentException jeśli na wejściu jest inny znak
+     */
     private void expect(char c) {
         if (idx >= json.length() || json.charAt(idx) != c) {
             throw new IllegalArgumentException("Oczekiwano '" + c + "' na pozycji " + idx);

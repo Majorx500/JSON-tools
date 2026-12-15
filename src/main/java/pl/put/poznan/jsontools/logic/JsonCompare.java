@@ -20,7 +20,7 @@ public class JsonCompare implements Comparator{
      * @param json1 pierwszy dokument JSON
      * @param json2 drugi dokument JSON
      * @return lista wykrytych różnic
-     * @throws Exception jeśli wystąpi błąd
+     * @throws JsonProcessingException jeśli któryś z dokumentów nie jest poprawnym JSON-em
     */
     @Override
     public List<String> compare(String json1, String json2) throws JsonProcessingException {
