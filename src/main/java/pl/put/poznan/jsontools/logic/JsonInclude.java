@@ -18,9 +18,13 @@ public class JsonInclude extends JsonToolsDecorator {
 
     public String transform(String json) throws JsonProcessingException {
         String base = super.transform(json);
+        boolean multiline = base.indexOf('\n') >= 0 || base.indexOf('\r') >= 0;
         JsonNode root = mapper.readTree(base);
         remove(root, keys);
-        return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(root);
+        if(multiline)
+            return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(root);
+        else
+            return mapper.writeValueAsString(root);
     }
 
     private void remove(JsonNode node, Set<String> keys) {
