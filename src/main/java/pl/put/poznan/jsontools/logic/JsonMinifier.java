@@ -15,7 +15,7 @@ import java.io.UncheckedIOException;
  * Klasa odpowiedzialna za minifikację pliku JSON.
 */
 
-public class JsonMinifier {
+public class JsonMinifier extends JsonToolsDecorator {
     private final JsonFactory factory = new JsonFactory();
 
     /**
@@ -27,7 +27,11 @@ public class JsonMinifier {
      * @throws IllegalArgumentException jeśli dokument jest pusty lub niepoprawny
     */
 
-    public String minify(String json) {
+    public JsonMinifier(Transformer tr){
+        super(tr);
+    }
+
+    public String transform(String json) {
         if (json == null) {
             throw new IllegalArgumentException("Wejściowy JSON nie może być nullem.");
         }
