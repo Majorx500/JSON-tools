@@ -20,7 +20,7 @@ public class JsonInclude extends JsonToolsDecorator {
         String base = super.transform(json);
         JsonNode root = mapper.readTree(base);
         remove(root, keys);
-        return mapper.writeValueAsString(root);
+        return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(root);
     }
 
     private void remove(JsonNode node, Set<String> keys) {

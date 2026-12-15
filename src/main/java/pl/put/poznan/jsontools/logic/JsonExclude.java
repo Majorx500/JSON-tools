@@ -24,7 +24,7 @@ public class JsonExclude extends JsonToolsDecorator {
         String base = super.transform(json);
         JsonNode root = mapper.readTree(base);
         retain(root, keys);
-        return mapper.writeValueAsString(root);
+        return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(root);
     }
 
     private void retain(JsonNode node, Set<String> keys) {

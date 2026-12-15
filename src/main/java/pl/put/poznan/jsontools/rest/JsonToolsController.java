@@ -73,7 +73,7 @@ public class JsonToolsController {
 
         // perform the transformation, you should run your logic here, below is just a silly example
 
-        Comparator cmp = new JsonCompareDecorator();
+        Comparator cmp = new JsonCompare();
         try {
             List<String> result = cmp.compare(request.getJson1(), request.getJson2());
             return ResponseEntity.ok(result);

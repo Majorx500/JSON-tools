@@ -1,4 +1,9 @@
-public class JsonPrettifier {
+package pl.put.poznan.jsontools.logic;
+
+import pl.put.poznan.jsontools.logic.JsonToolsDecorator;
+
+
+public class JsonPrettifier extends JsonToolsDecorator {
 
     private final String indent;
     private String json;
@@ -6,15 +11,11 @@ public class JsonPrettifier {
     private StringBuilder sb;
 
     public JsonPrettifier(Transformer tr) {
-        this(tr,"  ");
-    }
-
-    public JsonPrettifier(Transformer tr, String indent) {
         super(tr);
-        this.indentUnit = indent;
+        this.indent = "\t";
     }
 
-    public String prettify(String minifiedJson) {
+    public String transform(String minifiedJson) {
         if (minifiedJson == null || minifiedJson.trim().isEmpty()) {
             throw new IllegalArgumentException("Pusty JSON");
         }
