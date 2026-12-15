@@ -6,16 +6,37 @@ import com.fasterxml.jackson.databind.node.*;
 
 import java.util.*;
 
+/**
+ * Dekorator usuwający z dokumentu JSON wskazane klucze.
+ * Klucz z listy jest usuwany razem z całą swoją zawartością, na każdym
+ * poziomie zagnieżdżenia. W REST API odpowiada transformacji {@code exclude}.
+ */
 public class JsonInclude extends JsonToolsDecorator {
     private final ObjectMapper mapper = new ObjectMapper();
 
     private Set<String> keys;
 
+    /**
+     * Tworzy dekorator usuwający wskazane klucze.
+     *
+     * @param tr opakowywana transformacja
+     * @param keys nazwy kluczy, które mają zostać usunięte z dokumentu;
+     *             {@code null} jest traktowany jak pusta lista
+     */
     public JsonInclude(Transformer tr, List<String> keys) {
         super(tr);
         this.keys = keys != null ? new HashSet<>(keys) : new HashSet<>();
     }
 
+    /**
+     * Wykonuje opakowaną transformację, a następnie usuwa z jej wyniku
+     * wskazane klucze. Wynik jest formatowany z wcięciami, gdy dokument
+     * po opakowanej transformacji był wieloliniowy; w przeciwnym razie zajmuje jedną linię.
+     *
+     * @param json dokument JSON do przefiltrowania
+     * @return dokument JSON bez wskazanych kluczy
+     * @throws JsonProcessingException jeśli dokument nie jest poprawnym JSON-em
+     */
     public String transform(String json) throws JsonProcessingException {
         String base = super.transform(json);
         boolean multiline = base.indexOf('\n') >= 0 || base.indexOf('\r') >= 0;
@@ -27,6 +48,13 @@ public class JsonInclude extends JsonToolsDecorator {
             return mapper.writeValueAsString(root);
     }
 
+    /**
+     * Funkcja pomocnicza usuwająca z węzła wskazane klucze.
+     * Rekurencyjnie przechodzi po obiektach i tablicach.
+     *
+     * @param node przetwarzany węzeł JSON
+     * @param keys nazwy kluczy do usunięcia
+     */
     private void remove(JsonNode node, Set<String> keys) {
         if (node.isObject()) {
             ObjectNode obj = (ObjectNode) node;

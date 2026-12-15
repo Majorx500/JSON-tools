@@ -12,11 +12,31 @@ import java.util.List;
 import java.util.Map;
 
 
+/**
+ * Kontroler REST udostępniający operacje na dokumentach JSON:
+ * transformacje ({@code POST /transform}) oraz porównywanie
+ * ({@code POST /compare}).
+ */
 @RestController
 public class JsonToolsController {
 
     private static final Logger logger = LoggerFactory.getLogger(JsonToolsController.class);
 
+    /**
+     * Przekształca dokument JSON przesłany w treści żądania.
+     * Transformacje z parametru {@code transforms} są składane w łańcuch
+     * dekoratorów w kolejności podania: każda kolejna opakowuje poprzednią.
+     * Obsługiwane nazwy to {@code minify}, {@code prettify}, {@code include}
+     * i {@code exclude}; wielkość liter nie ma znaczenia. Bez transformacji dokument
+     * jest tylko sprawdzany i zwracany bez zmian.
+     *
+     * @param json dokument JSON do przekształcenia
+     * @param transforms nazwy transformacji do wykonania, rozdzielone przecinkami
+     * @param includes klucze, które mają pozostać w dokumencie (dla {@code include})
+     * @param excludes klucze, które mają zostać usunięte (dla {@code exclude})
+     * @return odpowiedź 200 z przekształconym dokumentem albo 400 z opisem błędu,
+     *         jeśli dokument jest niepoprawny lub transformacja jest nieznana
+     */
     @RequestMapping(value = "/transform", method = RequestMethod.POST, consumes = "application/json", produces = "application/json")
     public ResponseEntity<String> post(@RequestBody String json,
                                        @RequestParam(value = "transforms", defaultValue = "") String[] transforms,
@@ -61,6 +81,14 @@ public class JsonToolsController {
         }
     }
 
+    /**
+     * Porównuje linia po linii dwa dokumenty JSON przesłane w treści żądania.
+     *
+     * @param request żądanie z dokumentami w polach {@code json1} i {@code json2}
+     * @return odpowiedź 200 z listą numerów linii, w których dokumenty się różnią,
+     *         albo 400 z opisem błędu, jeśli brakuje któregoś pola lub dokument
+     *         jest niepoprawny
+     */
     @RequestMapping(value = "/compare", method = RequestMethod.POST, consumes = "application/json", produces = "application/json")
     public ResponseEntity<?> compare(@RequestBody(required = false) CompareRequest request) {
 

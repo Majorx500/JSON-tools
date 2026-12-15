@@ -19,18 +19,23 @@ public class JsonMinifier extends JsonToolsDecorator {
     private final JsonFactory factory = new JsonFactory();
 
     /**
+     * Tworzy dekorator minifikujący wynik podanej transformacji.
+     *
+     * @param tr opakowywana transformacja
+     */
+    public JsonMinifier(Transformer tr){
+        super(tr);
+    }
+
+    /**
      * Minifikuje plik JSON, usuwając białe znaki spoza napisów,
      * i zwraca wynik. Kolejność kluczy i zapis liczb pozostają bez zmian.
      *
      * @param json dokument JSON do zminifikowania
      * @return zminifikowany dokument JSON
      * @throws IllegalArgumentException jeśli dokument jest pusty lub niepoprawny
+     * @throws JsonProcessingException jeśli opakowana transformacja odrzuci dokument jako niepoprawny JSON
     */
-
-    public JsonMinifier(Transformer tr){
-        super(tr);
-    }
-
     public String transform(String json) throws JsonProcessingException {
         String base = super.transform(json);
         if (base == null) {

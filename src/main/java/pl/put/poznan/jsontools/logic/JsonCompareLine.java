@@ -15,6 +15,11 @@ import java.util.Objects;
  */
 public class JsonCompareLine extends JsonCompareDecorator {
 
+    /**
+     * Tworzy dekorator porównujący dokumenty linia po linii.
+     *
+     * @param wrapper opakowywany obiekt porównujący
+     */
     public JsonCompareLine(Comparator wrapper) {
         super(wrapper);
     }
@@ -26,6 +31,7 @@ public class JsonCompareLine extends JsonCompareDecorator {
      * @param json2 drugi dokument JSON
      * @return numery linii z różnicami w postaci tekstowej, np. ["2", "5"]
      * @throws IllegalArgumentException jeśli którykolwiek dokument jest nullem
+     * @throws JsonProcessingException jeśli któryś z dokumentów nie jest poprawnym JSON-em
      */
 
 
