@@ -23,7 +23,7 @@ public class JsonToolsController {
 
         // perform the transformation, you should run your logic here, below is just a silly example
         JsonTools transformer = new JsonTools(transforms);
-        return transformer.transform(text);
+        return text;
     }
 
     @RequestMapping(method = RequestMethod.POST, produces = "application/json")
@@ -36,7 +36,7 @@ public class JsonToolsController {
 
         // perform the transformation, you should run your logic here, below is just a silly example
         JsonTools transformer = new JsonTools(transforms);
-        return transformer.transform(text);
+        return text;
     }
 
 
