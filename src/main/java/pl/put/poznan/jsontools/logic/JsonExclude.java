@@ -1,10 +1,14 @@
 package pl.put.poznan.jsontools.logic;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.*;
-import com.fasterxml.jackson.databind.node.*;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
-
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class JsonExclude extends JsonToolsDecorator {
     private final ObjectMapper mapper = new ObjectMapper();
@@ -17,18 +21,30 @@ public class JsonExclude extends JsonToolsDecorator {
     }
 
     public String transform(String json) throws JsonProcessingException {
-        JsonNode root = mapper.readTree(json);
-        remove(root, keys);
-        return mapper.writeValueAsString(root);
+        String base = super.transform(json);
+        boolean multiline = base.indexOf('\n') >= 0 || base.indexOf('\r') >= 0;
+        JsonNode root = mapper.readTree(base);
+        retain(root, keys);
+        if(multiline)
+            return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(root);
+        else
+            return mapper.writeValueAsString(root);
     }
 
-    private void remove(JsonNode node, Set<String> keys) {
+    private void retain(JsonNode node, Set<String> keys) {
         if (node.isObject()) {
             ObjectNode obj = (ObjectNode) node;
-            obj.remove(keys);                          
-            obj.elements().forEachRemaining(child -> remove(child, keys));
+            List<String> toRemove = new ArrayList<>();
+            obj.fieldNames().forEachRemaining(name -> {
+                if (!keys.contains(name)) {
+                    toRemove.add(name);
+                }
+            });
+            obj.remove(toRemove);
+            obj.elements().forEachRemaining(child -> retain(child, keys));
         } else if (node.isArray()) {
-            node.forEach(child -> remove(child, keys)); 
+            node.forEach(child -> retain(child, keys));
         }
     }
+
 }
