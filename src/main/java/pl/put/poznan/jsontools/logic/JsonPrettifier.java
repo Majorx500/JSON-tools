@@ -1,5 +1,6 @@
 package pl.put.poznan.jsontools.logic;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import pl.put.poznan.jsontools.logic.JsonToolsDecorator;
 
 
@@ -15,12 +16,13 @@ public class JsonPrettifier extends JsonToolsDecorator {
         this.indent = "\t";
     }
 
-    public String transform(String minifiedJson) {
-        if (minifiedJson == null || minifiedJson.trim().isEmpty()) {
+    public String transform(String minifiedJson) throws JsonProcessingException {
+        String base = super.transform(minifiedJson);
+        if (base == null || base.trim().isEmpty()) {
             throw new IllegalArgumentException("Pusty JSON");
         }
 
-        this.json = minifiedJson;
+        this.json = base;
         this.idx = 0;
         this.sb = new StringBuilder();
 
