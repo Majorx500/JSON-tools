@@ -22,9 +22,13 @@ public class JsonExclude extends JsonToolsDecorator {
 
     public String transform(String json) throws JsonProcessingException {
         String base = super.transform(json);
+        boolean multiline = base.indexOf('\n') >= 0 || base.indexOf('\r') >= 0;
         JsonNode root = mapper.readTree(base);
         retain(root, keys);
-        return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(root);
+        if(multiline)
+            return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(root);
+        else
+            return mapper.writeValueAsString(root);
     }
 
     private void retain(JsonNode node, Set<String> keys) {
