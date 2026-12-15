@@ -4,5 +4,5 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 public interface Transformer {
 
-    String transform(String json) throws JsonProcessingException;
+    public String transform(String json) throws JsonProcessingException;
 }

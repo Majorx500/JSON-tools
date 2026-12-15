@@ -5,11 +5,19 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class JsonInclude {
+public class JsonInclude extends JsonToolsDecorator {
     private final ObjectMapper mapper = new ObjectMapper();
+
+    private Set<String> keys;
+
+    public JsonInclude(Transformer tr, List<String> keys) {
+        super(tr);
+        this.keys = keys != null ? new HashSet<>(keys) : new HashSet<>();
+    }
 
     public String format(String json, Set<String> keys) throws Exception {
         JsonNode root = mapper.readTree(json);

@@ -1,12 +1,22 @@
 package pl.put.poznan.jsontools.logic;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
+
+
 import java.util.*;
 
-public class JsonExclude {
+public class JsonExclude extends JsonToolsDecorator {
     private final ObjectMapper mapper = new ObjectMapper();
 
-    public String format(String json, Set<String> keys) throws Exception {
+    private Set<String> keys;
+
+    public JsonExclude(Transformer tr, List<String> keys) {
+        super(tr);
+        this.keys = keys != null ? new HashSet<>(keys) : new HashSet<>();
+    }
+
+    public String transform(String json) throws JsonProcessingException {
         JsonNode root = mapper.readTree(json);
         remove(root, keys);
         return mapper.writeValueAsString(root);
