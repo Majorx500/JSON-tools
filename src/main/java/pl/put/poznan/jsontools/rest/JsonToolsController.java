@@ -26,12 +26,14 @@ public class JsonToolsController {
         // log the parameters
         logger.info(json);
         logger.info(Arrays.toString(transforms));
-        System.out.println(Arrays.toString(transforms));
         try {
             // perform the transformation, you should run your logic here, below is just a silly example
             Transformer transformer = new BaseJsonTools();
             for (String transform : transforms){
                 switch (transform.trim().toLowerCase()) {
+                    case "minify":
+                        transformer = new JsonMinifier(transformer);
+                        break;
                     case "prettify":
                         transformer = new JsonPrettifier(transformer);
                         break;
@@ -50,7 +52,6 @@ public class JsonToolsController {
             }
 
             String result = transformer.transform(json);
-            System.out.println(result);
 
             return ResponseEntity.ok(result);
         }
@@ -73,7 +74,7 @@ public class JsonToolsController {
 
         // perform the transformation, you should run your logic here, below is just a silly example
 
-        Comparator cmp = new JsonCompare();
+        Comparator cmp = new JsonCompareLine(new JsonCompare());
         try {
             List<String> result = cmp.compare(request.getJson1(), request.getJson2());
             return ResponseEntity.ok(result);
