@@ -5,12 +5,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pl.put.poznan.jsontools.logic.BaseJsonTools;
-import pl.put.poznan.jsontools.logic.JsonCompare;
-import pl.put.poznan.jsontools.logic.JsonTools;
-import pl.put.poznan.jsontools.logic.Transformer;
+import pl.put.poznan.jsontools.logic.*;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 
@@ -21,7 +19,9 @@ public class JsonToolsController {
 
     @RequestMapping(value = "/transform", method = RequestMethod.POST, consumes = "application/json", produces = "application/json")
     public ResponseEntity<String> post(@RequestBody String json,
-                                       @RequestParam(value = "transforms", defaultValue = "") String[] transforms) {
+                                       @RequestParam(value = "transforms", defaultValue = "") String[] transforms,
+                                        @RequestParam(value ="include", required = false) List<String> includes,
+                                       @RequestParam(value = "exclude", required = false) List<String> excludes) {
 
         // log the parameters
         logger.info(json);
@@ -33,6 +33,13 @@ public class JsonToolsController {
             for (String transform : transforms){
                 switch (transform.trim().toLowerCase()) {
                     case "prettify":
+                        transformer = new JsonPrettifier(transformer);
+                        break;
+                    case "include":
+                        transformer = new JsonExclude(transformer,includes);
+                        break;
+                    case "exclude":
+                        transformer = new JsonInclude(transformer,excludes);
                         break;
                     case "":
                         break;
@@ -43,6 +50,7 @@ public class JsonToolsController {
             }
 
             String result = transformer.transform(json);
+            System.out.println(result);
 
             return ResponseEntity.ok(result);
         }
@@ -65,9 +73,14 @@ public class JsonToolsController {
 
         // perform the transformation, you should run your logic here, below is just a silly example
 
-        JsonTools transformer = new JsonTools(request.getJson1());
-        String result = transformer.getJson();
-        return ResponseEntity.ok(result);
+        JsonCompare cmp = new JsonCompare();
+        try {
+            List<String> result = cmp.compare(request.getJson1(), request.getJson1());
+            return ResponseEntity.ok(result);
+        }
+        catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Podano niepoprawny Json"));
+        }
     }
 
 
