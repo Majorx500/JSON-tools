@@ -2,11 +2,15 @@ package pl.put.poznan.jsontools.logic;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 import java.util.*;
 
 public class JsonInclude extends JsonToolsDecorator {
+    private static final Logger logger = LoggerFactory.getLogger(JsonInclude.class);
+
     private final ObjectMapper mapper = new ObjectMapper();
 
     private Set<String> keys;
@@ -18,6 +22,7 @@ public class JsonInclude extends JsonToolsDecorator {
 
     public String transform(String json) throws JsonProcessingException {
         String base = super.transform(json);
+        logger.debug("Liczba kluczy do usuniecia: {}", keys.size());
         boolean multiline = base.indexOf('\n') >= 0 || base.indexOf('\r') >= 0;
         JsonNode root = mapper.readTree(base);
         remove(root, keys);

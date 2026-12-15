@@ -4,6 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -11,6 +13,8 @@ import java.util.List;
 import java.util.Set;
 
 public class JsonExclude extends JsonToolsDecorator {
+    private static final Logger logger = LoggerFactory.getLogger(JsonExclude.class);
+
     private final ObjectMapper mapper = new ObjectMapper();
 
     private Set<String> keys;
@@ -22,6 +26,7 @@ public class JsonExclude extends JsonToolsDecorator {
 
     public String transform(String json) throws JsonProcessingException {
         String base = super.transform(json);
+        logger.debug("Liczba kluczy do zachowania: {}", keys.size());
         boolean multiline = base.indexOf('\n') >= 0 || base.indexOf('\r') >= 0;
         JsonNode root = mapper.readTree(base);
         retain(root, keys);

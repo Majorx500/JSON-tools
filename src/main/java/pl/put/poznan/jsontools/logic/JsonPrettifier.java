@@ -1,10 +1,13 @@
 package pl.put.poznan.jsontools.logic;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import pl.put.poznan.jsontools.logic.JsonToolsDecorator;
 
 
 public class JsonPrettifier extends JsonToolsDecorator {
+    private static final Logger logger = LoggerFactory.getLogger(JsonPrettifier.class);
 
     private final String indent;
     private String json;
@@ -31,6 +34,7 @@ public class JsonPrettifier extends JsonToolsDecorator {
         skipSpaces();
 
         if (idx < json.length()) {
+            logger.debug("Dodatkowe dane JSON od pozycji {}", idx);
             throw new IllegalArgumentException("Nieoczekiwany znak na pozycji " + idx);
         }
 
@@ -57,6 +61,7 @@ public class JsonPrettifier extends JsonToolsDecorator {
         } else if (c == '-' || Character.isDigit(c)) {
             parseNumber();
         } else {
+            logger.debug("Niepoprawny znak JSON na pozycji {}", idx);
             throw new IllegalArgumentException("Błędny znak '" + c + "' na pozycji " + idx);
         }
     }
