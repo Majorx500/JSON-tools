@@ -3,10 +3,10 @@ import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
 import java.util.*;
 
-public class JsonInclude {
+public class JsonExclude {
     private final ObjectMapper mapper = new ObjectMapper();
 
-    public String removeKeys(String json, Set<String> keys) throws Exception {
+    public String format(String json, Set<String> keys) throws Exception {
         JsonNode root = mapper.readTree(json);
         remove(root, keys);
         return mapper.writeValueAsString(root);
