@@ -3,7 +3,7 @@ import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
 import java.util.*;
 
-public class JsonFilter {
+public class JsonInclude {
     private final ObjectMapper mapper = new ObjectMapper();
 
     public String removeKeys(String json, Set<String> keys) throws Exception {
