@@ -1,5 +1,7 @@
 package pl.put.poznan.jsontools.logic;
 
+import com.fasterxml.jackson.core.JsonParseException;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.*;
@@ -8,7 +10,7 @@ import java.util.*;
  * Klasa odpowiedzialna za porównanie dwóch plików JSON.
 */
 
-public class JsonCompare {
+public class JsonCompare implements Comparator{
     private final ObjectMapper mapper = new ObjectMapper();
 
     /**
@@ -20,8 +22,8 @@ public class JsonCompare {
      * @return lista wykrytych różnic
      * @throws Exception jeśli wystąpi błąd
     */
-
-    public List<String> compare(String json1, String json2) throws Exception {
+    @Override
+    public List<String> compare(String json1, String json2) throws JsonProcessingException {
         JsonNode root1 = mapper.readTree(json1);
         JsonNode root2 = mapper.readTree(json2);
 
