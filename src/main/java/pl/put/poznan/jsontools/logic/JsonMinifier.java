@@ -31,14 +31,15 @@ public class JsonMinifier extends JsonToolsDecorator {
         super(tr);
     }
 
-    public String transform(String json) {
-        if (json == null) {
+    public String transform(String json) throws JsonProcessingException {
+        String base = super.transform(json);
+        if (base == null) {
             throw new IllegalArgumentException("Wejściowy JSON nie może być nullem.");
         }
 
-        StringWriter out = new StringWriter(json.length());
+        StringWriter out = new StringWriter(base.length());
 
-        try (JsonParser parser = factory.createParser(json);
+        try (JsonParser parser = factory.createParser(base);
              JsonGenerator generator = factory.createGenerator(out)) {
 
             if (parser.nextToken() == null) {
