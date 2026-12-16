@@ -10,8 +10,8 @@ public class JsonTools {
 
     /**
      * Tworzy obiekt przechowujący podaną tablicę napisów.
-     *
-     * @param json tablica napisów do przechowania
+     * test test
+     * @param json tablica napisów do przechowania 
      */
     public JsonTools(String[] json){
         this.json = json;
