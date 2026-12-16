@@ -6,6 +6,8 @@ import com.fasterxml.jackson.core.JsonLocation;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.JsonToken;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.StringWriter;
@@ -16,6 +18,8 @@ import java.io.UncheckedIOException;
 */
 
 public class JsonMinifier extends JsonToolsDecorator {
+    private static final Logger logger = LoggerFactory.getLogger(JsonMinifier.class);
+
     private final JsonFactory factory = new JsonFactory();
 
     /**
@@ -59,6 +63,7 @@ public class JsonMinifier extends JsonToolsDecorator {
                         "Nieoczekiwane dane po zakończeniu dokumentu JSON" + describe(parser.getTokenLocation()) + ".");
             }
         } catch (JsonProcessingException e) {
+            logger.debug("Minifikacja nie powiodla sie{}", describe(e.getLocation()));
             throw new IllegalArgumentException(
                     "Niepoprawny JSON" + describe(e.getLocation()) + ": " + e.getOriginalMessage(), e);
         } catch (IOException e) {
